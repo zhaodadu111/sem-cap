@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://zhaodadu111.github.io/sem-cap/">
+  <meta name="description" content="Sem-Cap adjusts robotic assistance using confidence in the operator’s intent and the robot’s ability to act on it.">
+  <title>Sem-Cap | Capability-Aware Arbitration for Semantic Intent-Based Shared Control</title>
+  <link rel="stylesheet" href="project.css">
+  <script src="chapters.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="wordmark" href="#top" aria-label="Sem-Cap home"><span class="mark" aria-hidden="true"></span>Sem-Cap</a>
+      <nav aria-label="Project sections">
+        <a href="#overview">Overview</a><a href="#demo">Video</a><a href="#method">Method</a><a href="#results">Results</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="frame cover" aria-labelledby="paper-title">
+      <div class="cover-copy">
+        <p class="subject">Human–robot interaction</p>
+        <h1 id="paper-title">Capability-Aware Arbitration for Semantic <span class="compound">Intent-Based</span> <em>Shared Control</em></h1>
+        <p class="deck">Sem-Cap weighs what the operator wants and how reliably the robot can help.</p>
+        <div class="cover-actions">
+          <a class="watch" href="#demo"><span class="play" aria-hidden="true"></span>Watch demo</a>
+          <a class="results-link" href="https://arxiv.org/abs/2609.25369" target="_blank" rel="noopener noreferrer">Paper on arXiv</a>
+          <a class="results-link" href="#results">View results</a>
+        </div>
+      </div>
+      <figure class="framework">
+        <a href="assets/method.png" aria-label="Open the full-size Sem-Cap framework diagram">
+          <img src="assets/method.png" width="1503" height="1329" fetchpriority="high" alt="The VLM estimates the operator’s intended target and task. The VLA estimates execution capability. Both estimates feed the controller that blends the human and robot commands.">
+        </a>
+        <figcaption>Sem-Cap shared-control framework</figcaption>
+      </figure>
+    </section>
+
+    <dl class="frame metrics" aria-label="Study at a glance">
+      <div><dt>Participants</dt><dd>12</dd></div>
+      <div><dt>Experimental trials</dt><dd>192</dd></div>
+      <div><dt>Overall task success</dt><dd>92<span>%</span></dd></div>
+      <div><dt>Out-of-distribution success</dt><dd>83<span>%</span></dd></div>
+    </dl>
+
+    <section class="frame spread overview" id="overview" aria-labelledby="overview-title">
+      <div>
+        <p class="section-label">Abstract</p>
+        <h2 id="overview-title">When should the robot help?</h2>
+      </div>
+      <div class="body-copy">
+        <p>A robot can understand what an operator wants and still be unsure how to help. Sem-Cap estimates the operator’s intent with a vision-language model and the robot’s ability to execute that intent with a vision-language-action policy.</p>
+        <p>These two estimates determine how much control the robot takes. In pick-and-place and stacking trials, Sem-Cap achieved 92% overall task success, compared with 83% for manual teleoperation and 44% for assistance based on intent alone.</p>
+      </div>
+    </section>
+
+    <section class="video-section" id="demo" aria-labelledby="demo-title">
+      <div class="frame">
+        <p class="section-label">Demonstration</p>
+        <h2 id="demo-title">Sem-Cap in action</h2>
+        <div class="screening">
+          <video id="demo-player" src="assets/demo.mp4" poster="assets/demo-poster.jpg" controls playsinline preload="metadata" aria-label="Sem-Cap supplementary demonstration">
+            <a href="assets/demo.mp4">Open the demonstration video</a>.
+          </video>
+          <div class="chapters" hidden>
+            <h3>Video chapters</h3>
+            <button type="button" data-start="0"><span>00:00</span>Controller overview</button>
+            <button type="button" data-start="43.042"><span>00:43</span>Pick-and-place</button>
+            <button type="button" data-start="83.167"><span>01:23</span>Bidirectional stacking</button>
+            <button type="button" data-start="99.333"><span>01:39</span>Unseen objects</button>
+            <button type="button" data-start="139.458"><span>02:19</span>Stacking unseen objects</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame method-section" id="method" aria-labelledby="method-title">
+      <p class="section-label">Method</p>
+      <h2 id="method-title">How Sem-Cap shares control</h2>
+      <div class="confidence-pair">
+        <div class="signal intent">
+          <h3><span class="symbol" aria-hidden="true">α<sub>t</sub></span>Intent confidence</h3>
+          <p>Which object and action does the operator have in mind? A vision-language model scores candidate instructions from the scene and the operator’s motion. Temperature scaling calibrates the scores, and Bayesian filtering stabilizes the inferred intent over time.</p>
+          <figure class="method-evidence">
+            <a href="assets/method-intent.png" aria-label="Open Figure 2(a) at full size"><img src="assets/method-intent.png" width="1164" height="879" loading="lazy" alt="Two plots compare intent probabilities for stacking red on blue versus blue on red, before and after Bayesian filtering."></a>
+            <figcaption><strong>Figure 2(a).</strong> In this stacking example, Bayesian filtering reduced switches between the two predicted intents from 24 to 2.</figcaption>
+          </figure>
+        </div>
+        <div class="signal capability">
+          <h3><span class="symbol" aria-hidden="true">β<sub>t</sub></span>Execution capability</h3>
+          <p>How reliably can the robot carry out that instruction? A vision-language-action policy samples possible end-effector trajectories. Greater spread between trajectories or more erratic local motion lowers the capability estimate.</p>
+          <figure class="method-evidence">
+            <a href="assets/method-capability.png" aria-label="Open Figure 2(b) at full size"><img src="assets/method-capability.png" width="1088" height="844" loading="lazy" alt="Capability confidence is highest where trajectory dispersion and instability are both low."></a>
+            <figcaption><strong>Figure 2(b).</strong> Capability confidence decreases as predicted trajectories spread out or become less stable. It reaches zero at the dashed line.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="arbitration" id="robot-authority">
+        <div>
+          <h3>From intent confidence to robot authority</h3>
+          <p class="equation" role="math" aria-label="Equation 8. Robot weight at time t equals the logistic sigmoid of kappa times the quantity alpha t times beta t minus tau, minus delta t."><i>w</i><sub>R</sub>(<i>t</i>) = <wbr>σ[κ(α<sub>t</sub>β<sub>t</sub> − τ) − δ<sub>t</sub>]</p>
+          <p>Intent confidence α<sub>t</sub> acts through its product with capability β<sub>t</sub>. For a fixed positive β<sub>t</sub> and fixed disagreement, increasing α<sub>t</sub> gives the robot more control. When β<sub>t</sub> is zero, changing α<sub>t</sub> has no effect on the weight.</p>
+          <p class="equation-note">In Eq. (8), σ is the logistic sigmoid. At zero disagreement, the robot has half the control when α<sub>t</sub>β<sub>t</sub> = τ. The slope parameter κ sets the sharpness of the transition. Greater command disagreement δ<sub>t</sub> lowers the weight.</p>
+        </div>
+        <figure class="method-evidence">
+          <a href="assets/method-authority-map.png" aria-label="Open Figure 3(b) at full size"><img src="assets/method-authority-map.png" width="1028" height="896" loading="lazy" alt="Robot authority as a surface over intent confidence and capability. At α = β = 0.3 the weight is 0.175. At α = β = 0.7 it is 0.611."></a>
+          <figcaption><strong>Figure 3(b).</strong> Robot weight as intent confidence α and capability β vary, with κ = 5, τ = 0.40 and zero command disagreement.</figcaption>
+        </figure>
+      </div>
+      <div class="arbitration">
+        <div>
+          <h3>From robot authority to motion</h3>
+          <p class="equation" role="math" aria-label="Equation 9. The blended command equals the robot weight times the robot command plus one minus the robot weight times the human command."><i>q</i><sub>B,t</sub> = <wbr><i>w</i><sub>R</sub>(<i>t</i>) <i>q</i><sub>R,t</sub> + <wbr>(1 − <i>w</i><sub>R</sub>(<i>t</i>)) <i>q</i><sub>H,t</sub></p>
+          <p>In Eq. (9), the same weight sets the share of each command. As <i>w</i><sub>R</sub> approaches 1, the arm follows the autonomous command <i>q</i><sub>R,t</sub> more closely. As it approaches 0, the arm follows the operator’s command <i>q</i><sub>H,t</sub> more closely.</p>
+        </div>
+        <figure class="method-evidence">
+          <a href="assets/method-authority.png" aria-label="Open Figure 5(c) at full size"><img src="assets/method-authority.png" width="1288" height="816" loading="lazy" alt="During red-on-blue stacking, Sem-Cap’s green authority curve varies with the orange capability trace. The purple intent-only curve stays near one after approach."></a>
+          <figcaption><strong>Figure 5(c).</strong> As the operator stacks red on blue, Sem-Cap’s robot authority (green) tracks capability (orange). The vertical axis shows confidence or authority from 0 to 1. This comparison sets command disagreement to zero.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="frame results-section" id="results" aria-labelledby="results-title">
+      <div class="results-intro">
+        <div>
+          <p class="section-label">Results</p>
+          <h2 id="results-title">Task success across four controllers</h2>
+        </div>
+        <p>The 12 participants operated the same arm in pick-and-place and bidirectional stacking tasks. Cubes were in distribution (ID), and LEGO objects were out of distribution (OOD).</p>
+      </div>
+      <table>
+        <caption class="visually-hidden">Task success rates by controller and object distribution</caption>
+        <thead><tr><th scope="col">Controller</th><th scope="col">Overall</th><th scope="col">ID</th><th scope="col">OOD</th></tr></thead>
+        <tbody>
+          <tr class="proposed"><th scope="row">Sem-Cap</th><td><span class="mini-bar" style="--value:92%" aria-hidden="true"></span>92%</td><td>100%</td><td>83%</td></tr>
+          <tr><th scope="row">Manual teleoperation</th><td><span class="mini-bar" style="--value:83%" aria-hidden="true"></span>83%</td><td>96%</td><td>71%</td></tr>
+          <tr><th scope="row">Semantic intent only</th><td><span class="mini-bar" style="--value:44%" aria-hidden="true"></span>44%</td><td>62%</td><td>25%</td></tr>
+          <tr><th scope="row">Fixed 50/50 blend</th><td><span class="mini-bar" style="--value:10%" aria-hidden="true"></span>10%</td><td>21%</td><td>0%</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+  <footer class="frame foot"><a class="wordmark" href="#top">Sem-Cap</a><a href="#top">Back to top</a></footer>
+</body>
+</html>
